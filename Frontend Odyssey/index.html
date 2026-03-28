@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolution of the Internet — From ARPANET to Web3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;700&family=Unbounded:wght@300;700;900&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════
+   GLOBAL RESET & VARIABLES
+════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --black: #030305;
+  --white: #f0ede8;
+  --accent: #00ff88;
+
+  /* Era palettes */
+  --arpa-green:  #00ff41;
+  --arpa-dark:   #001a00;
+  --dotcom-blue: #0033cc;
+  --dotcom-gold: #ffcc00;
+  --dotcom-bg:   #e8f0ff;
+  --social-blue: #1877f2;
+  --social-bg:   #f0f2f5;
+  --mobile-cyan: #00d4ff;
+  --mobile-bg:   #0a0a1a;
+  --web3-violet: #7c3aed;
+  --web3-pink:   #ec4899;
+  --web3-gold:   #fbbf24;
+  --web3-bg:     #050008;
+}
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ════════════════════════════════════════════
+   CUSTOM CURSOR
+════════════════════════════════════════════ */
+#cur, #cur-trail {
+  position: fixed; pointer-events: none; z-index: 99999;
+  border-radius: 50%; transform: translate(-50%,-50%);
+}
+#cur {
+  width:10px; height:10px;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  transition: transform .1s, background .3s;
+}
+#cur-trail {
+  width:32px; height:32px;
+  border: 1.5px solid rgba(0,255,136,.45);
+  transition: transform .18s ease, width .25s, height .25s, border-color .3s;
+}
+body:has(.era-arpanet:hover) #cur  { background: var(--arpa-green); box-shadow: 0 0 12px var(--arpa-green); }
+body:has(.era-dotcom:hover)  #cur  { background: var(--dotcom-gold); box-shadow: 0 0 12px var(--dotcom-gold); }
+body:has(.era-social:hover)  #cur  { background: var(--social-blue); box-shadow: 0 0 12px var(--social-blue); }
+body:has(.era-mobile:hover)  #cur  { background: var(--mobile-cyan); box-shadow: 0 0 12px var(--mobile-cyan); }
+body:has(.era-web3:hover)    #cur  { background: var(--web3-violet); box-shadow: 0 0 12px var(--web3-violet); }
+
+/* ════════════════════════════════════════════
+   LOADER
+════════════════════════════════════════════ */
+#loader {
+  position: fixed; inset:0; z-index:99998;
+  background: var(--black);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1.5rem;
+  transition: opacity .8s, visibility .8s;
+}
+#loader.out { opacity:0; visibility:hidden; }
+.loader-title {
+  font-family: 'VT323', monospace;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--arpa-green);
+  text-shadow: 0 0 30px var(--arpa-green);
+  letter-spacing:.1em;
+  animation: type-in 2s steps(28) both;
+  overflow:hidden; white-space:nowrap; border-right: 2px solid var(--arpa-green);
+}
+@keyframes type-in { from{width:0} to{width:100%} }
+.loader-bar-wrap {
+  width:320px; height:3px;
+  background: rgba(0,255,65,.15);
+  border-radius:2px; overflow:hidden;
+}
+.loader-bar {
+  height:100%;
+  background: linear-gradient(90deg, var(--arpa-green), #00ffcc);
+  animation: load 2.6s ease forwards;
+}
+@keyframes load { from{width:0} to{width:100%} }
+.loader-sub {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.7rem; letter-spacing:.3em;
+  color: rgba(0,255,65,.5);
+}
+
+/* ════════════════════════════════════════════
+   SCROLL PROGRESS
+════════════════════════════════════════════ */
+#sp {
+  position:fixed; top:0; left:0; height:3px; z-index:9000;
+  background: linear-gradient(90deg, var(--arpa-green), var(--dotcom-gold), var(--social-blue), var(--mobile-cyan), var(--web3-violet), var(--web3-pink));
+  transition: width .1s linear;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* ════════════════════════════════════════════
+   NAV
+════════════════════════════════════════════ */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:8000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.1rem 2.5rem;
+  background: rgba(3,3,5,.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  transition: padding .3s;
+}
+nav.sm { padding:.7rem 2.5rem; }
+.nav-logo {
+  font-family:'Unbounded',sans-serif;
+  font-size:.85rem; font-weight:900;
+  letter-spacing:.08em;
+  background: linear-gradient(135deg, var(--arpa-green), var(--mobile-cyan), var(--web3-violet));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.nav-eras {
+  display:flex; gap:2rem; list-style:none;
+}
+.nav-eras a {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.62rem; letter-spacing:.25em; text-transform:uppercase;
+  color: rgba(240,237,232,.4); text-decoration:none;
+  transition: color .3s;
+}
+.nav-eras a:hover { color: var(--accent); }
+.hbg {
+  display:none; flex-direction:column; gap:5px;
+  cursor:none; padding:4px;
+}
+.hbg span { display:block; width:22px; height:1px; background:var(--white); transition:.3s; }
+
+/* ════════════════════════════════════════════
+   ERA DOT NAV (right side)
+════════════════════════════════════════════ */
+.era-nav {
+  position:fixed; right:1.5rem; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:.75rem; z-index:7000;
+}
+.era-nav-dot {
+  width:7px; height:7px; border-radius:50%;
+  background: rgba(255,255,255,.18);
+  cursor:none; transition: transform .3s, background .3s, box-shadow .3s;
+}
+.era-nav-dot.on { transform:scale(1.6); }
+
+/* ════════════════════════════════════════════
+   HERO SECTION
+════════════════════════════════════════════ */
+#hero {
+  min-height:100vh; position:relative;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; overflow:hidden;
+  padding: 7rem 2rem 4rem;
+}
+.hero-grid-bg {
+  position:absolute; inset:0; z-index:0;
+  background-image:
+    linear-gradient(rgba(0,255,65,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: grid-drift 20s linear infinite;
+}
+@keyframes grid-drift { to { background-position: 60px 60px; } }
+.hero-grid-fade {
+  position:absolute; inset:0; z-index:1;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 0%, var(--black) 75%);
+}
+.hero-eyebrow {
+  position:relative; z-index:2;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.7rem; letter-spacing:.5em; text-transform:uppercase;
+  color: rgba(0,255,65,.7);
+  margin-bottom:1.5rem;
+  animation: fiu 1s ease 3.2s both;
+}
+.hero-title {
+  position:relative; z-index:2;
+  font-family:'Unbounded',sans-serif;
+  font-size: clamp(2.8rem, 9vw, 8.5rem);
+  font-weight:900; line-height:.9;
+  letter-spacing:-.02em;
+  margin-bottom:1.8rem;
+  animation: fiu 1s ease 3.4s both;
+}
+.hero-title .t1 { display:block; color:var(--white); }
+.hero-title .t2 {
+  display:block;
+  background: linear-gradient(135deg, var(--arpa-green) 0%, var(--mobile-cyan) 40%, var(--web3-violet) 70%, var(--web3-pink) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  filter: drop-shadow(0 0 40px rgba(0,255,136,.25));
+}
+.hero-sub {
+  position:relative; z-index:2;
+  font-size:1.1rem; font-weight:300;
+  color:rgba(240,237,232,.5); max-width:580px;
+  line-height:1.8; letter-spacing:.03em;
+  margin-bottom:3rem;
+  animation: fiu 1s ease 3.6s both;
+}
+.hero-years {
+  position:relative; z-index:2;
+  display:flex; align-items:center; gap:0;
+  animation: fiu 1s ease 3.8s both;
+}
+.yr {
+  padding:.6rem 1.2rem;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.72rem; letter-spacing:.15em;
+  border: 1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.45);
+  cursor:none; transition: all .3s; text-decoration:none;
+  position:relative; overflow:hidden;
+}
+.yr::before {
+  content:''; position:absolute; inset:0;
+  opacity:0; transition:opacity .3s;
+}
+.yr:nth-child(1)::before { background:rgba(0,255,65,.12); }
+.yr:nth-child(2)::before { background:rgba(0,51,204,.18); }
+.yr:nth-child(3)::before { background:rgba(24,119,242,.18); }
+.yr:nth-child(4)::before { background:rgba(0,212,255,.12); }
+.yr:nth-child(5)::before { background:rgba(124,58,237,.18); }
+.yr:hover::before { opacity:1; }
+.yr:hover { color:var(--white); border-color:rgba(255,255,255,.3); }
+.yr-sep { width:30px; height:1px; background:rgba(255,255,255,.1); }
+
+/* floating particles */
+.particle {
+  position:absolute; border-radius:50%;
+  pointer-events:none; z-index:1;
+  animation: float-p var(--dur) ease-in-out infinite;
+}
+@keyframes float-p {
+  0%,100%{transform:translateY(0) scale(1); opacity:var(--a)}
+  50%{transform:translateY(var(--dy)) scale(1.2); opacity:calc(var(--a)*.5)}
+}
+
+@keyframes fiu { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:none} }
+
+/* ════════════════════════════════════════════
+   ERA SECTIONS — SHARED
+════════════════════════════════════════════ */
+.era-section {
+  position:relative; overflow:hidden;
+  padding: 8rem 0;
+}
+.era-inner {
+  max-width:1280px; margin:0 auto;
+  padding: 0 2.5rem;
+}
+.era-tag {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.62rem; letter-spacing:.45em; text-transform:uppercase;
+  display:flex; align-items:center; gap:1rem;
+  margin-bottom:1rem;
+}
+.era-tag::before { content:''; width:28px; height:1px; background:currentColor; }
+.era-num {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,12vw,10rem);
+  line-height:.85;
+  opacity:.06;
+  position:absolute; right:2rem; top:4rem;
+  pointer-events:none;
+}
+.era-title {
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(2rem,5.5vw,4.5rem);
+  font-weight:900; line-height:1;
+  letter-spacing:-.02em;
+  margin-bottom:.6rem;
+}
+.era-years-badge {
+  display:inline-block;
+  padding:.3rem .9rem;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.65rem; letter-spacing:.25em;
+  border-radius:2px; margin-bottom:2rem;
+}
+.era-lead {
+  font-size:1.15rem; font-weight:300;
+  line-height:1.85; letter-spacing:.02em;
+  max-width:580px; margin-bottom:2.5rem;
+}
+
+/* Reveal animations */
+.rv { opacity:0; transform:translateY(36px); transition:opacity .8s ease, transform .8s ease; }
+.rv.on { opacity:1; transform:none; }
+.rv-l { opacity:0; transform:translateX(-44px); transition:opacity .75s ease, transform .75s ease; }
+.rv-l.on { opacity:1; transform:none; }
+.rv-r { opacity:0; transform:translateX(44px); transition:opacity .75s ease, transform .75s ease; }
+.rv-r.on { opacity:1; transform:none; }
+.d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s}
+.d4{transition-delay:.4s} .d5{transition-delay:.5s} .d6{transition-delay:.6s}
+
+/* ════════════════════════════════════════════
+   ERA 1 — ARPANET (1960s–1983)
+   Aesthetic: Green phosphor terminal, CRT scanlines
+════════════════════════════════════════════ */
+#arpanet {
+  background: var(--arpa-dark);
+  border-top: 1px solid rgba(0,255,65,.12);
+}
+.arpa-scanlines {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,0,0,.18) 3px, rgba(0,0,0,.18) 4px
+  );
+}
+.arpa-glow-bg {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,255,65,.06) 0%, transparent 70%);
+  pointer-events:none;
+}
+#arpanet .era-inner { position:relative; z-index:2; }
+#arpanet .era-tag { color: var(--arpa-green); }
+#arpanet .era-title { color: var(--arpa-green); text-shadow: 0 0 40px rgba(0,255,65,.4); }
+#arpanet .era-years-badge { background:rgba(0,255,65,.1); color:var(--arpa-green); border:1px solid rgba(0,255,65,.25); }
+#arpanet .era-lead { color: rgba(0,255,65,.75); font-family:'IBM Plex Mono',monospace; font-size:1rem; line-height:2; }
+#arpanet .era-num { color: var(--arpa-green); }
+
+.arpa-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start;
+}
+
+/* Terminal window */
+.terminal-window {
+  background: rgba(0,0,0,.8);
+  border: 1px solid rgba(0,255,65,.3);
+  border-radius:6px; overflow:hidden;
+  box-shadow: 0 0 60px rgba(0,255,65,.15), inset 0 0 40px rgba(0,0,0,.5);
+}
+.tw-bar {
+  background: rgba(0,255,65,.08);
+  border-bottom: 1px solid rgba(0,255,65,.15);
+  padding:.65rem 1rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.tw-dot { width:10px; height:10px; border-radius:50%; }
+.tw-body {
+  padding:1.5rem; font-family:'VT323',monospace;
+  font-size:1rem; line-height:2; color:var(--arpa-green);
+  min-height:280px;
+}
+.tw-line { display:block; }
+.tw-prompt { color:rgba(0,255,65,.5); }
+.tw-cursor-blink {
+  display:inline-block; width:9px; height:1.1em;
+  background:var(--arpa-green); vertical-align:middle;
+  animation:blink .8s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ARPANET node map SVG */
+.arpa-map {
+  position:relative;
+  background: rgba(0,255,65,.02);
+  border: 1px solid rgba(0,255,65,.1);
+  border-radius:4px; padding:1.5rem;
+}
+.arpa-map-title {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.6rem; letter-spacing:.4em;
+  color:rgba(0,255,65,.5); margin-bottom:1rem;
+  text-transform:uppercase;
+}
+.arpa-svg { width:100%; }
+.node-circle { cursor:none; transition:r .3s, filter .3s; }
+.node-circle:hover { filter:drop-shadow(0 0 8px var(--arpa-green)); }
+.node-label { font-family:'VT323',monospace; font-size:11px; fill:rgba(0,255,65,.7); }
+.arpa-link { stroke:rgba(0,255,65,.3); stroke-dasharray:4 4; animation:dash 3s linear infinite; }
+@keyframes dash { to{stroke-dashoffset:-24} }
+
+/* Fact chips */
+.fact-chips { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:2rem; }
+.chip {
+  padding:.45rem 1rem;
+  background:rgba(0,255,65,.07);
+  border:1px solid rgba(0,255,65,.18);
+  border-radius:2px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.68rem; letter-spacing:.1em;
+  color:rgba(0,255,65,.8);
+  cursor:none; transition:background .3s, border-color .3s;
+}
+.chip:hover { background:rgba(0,255,65,.14); border-color:rgba(0,255,65,.4); }
+
+/* ════════════════════════════════════════════
+   ERA 2 — DOT-COM (1991–2000)
+   Aesthetic: Bright, chaotic, retro web 1.0
+════════════════════════════════════════════ */
+#dotcom {
+  background: #f5f0e8;
+  color: #111;
+  border-top: 6px solid var(--dotcom-blue);
+}
+#dotcom .era-tag { color: var(--dotcom-blue); }
+#dotcom .era-title { color: #000; }
+#dotcom .era-years-badge { background:var(--dotcom-gold); color:#000; border:2px solid #000; font-weight:700; }
+#dotcom .era-lead { color:#333; }
+#dotcom .era-num { color:#000; opacity:.04; }
+
+.dotcom-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:4rem; align-items:start; }
+
+/* Retro browser mockup */
+.retro-browser {
+  border: 3px solid #888;
+  border-radius:4px; overflow:hidden;
+  box-shadow: 4px 4px 0 #000, 8px 8px 0 rgba(0,0,0,.2);
+  font-family:'VT323',monospace;
+}
+.rb-titlebar {
+  background: linear-gradient(180deg, #d4d0c8 0%, #bfbdb8 100%);
+  border-bottom:2px solid #888;
+  padding:.4rem .8rem;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:.8rem; color:#333;
+}
+.rb-btns { display:flex; gap:3px; }
+.rb-btn {
+  width:14px; height:14px; border:1px solid #555;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.55rem; cursor:none; background:#d4d0c8;
+}
+.rb-urlbar {
+  background: #b0d0ff;
+  border-bottom:2px solid #888;
+  padding:.35rem .8rem;
+  display:flex; align-items:center; gap:.5rem;
+  font-family:'VT323',monospace; font-size:.85rem; color:#00c;
+}
+.rb-content {
+  background: #fff;
+  padding:1rem;
+  min-height:300px;
+  font-family:'VT323',monospace; font-size:1rem;
+  line-height:1.6;
+}
+.rb-h1 { font-size:1.6rem; color:var(--dotcom-blue); text-decoration:underline; margin-bottom:.5rem; }
+.rb-marquee-wrap { background:#ff0; padding:.2rem; overflow:hidden; margin:.5rem 0; border:1px solid #aaa; }
+.rb-marquee { display:inline-block; animation:marquee 8s linear infinite; white-space:nowrap; font-size:.85rem; color:#000; }
+@keyframes marquee { from{transform:translateX(100%)} to{transform:translateX(-100%)} }
+.rb-link { color:var(--dotcom-blue); text-decoration:underline; display:block; margin:.2rem 0; cursor:none; }
+.rb-link:hover { color:#c00; }
+.rb-blink { animation:blink .6s step-end infinite; color:#f00; }
+.rb-counter { margin-top:1rem; padding:.3rem .6rem; background:#000; color:#0f0; display:inline-block; font-size:.8rem; }
+
+/* Timeline cards dotcom */
+.dotcom-events { display:flex; flex-direction:column; gap:1rem; }
+.dotcom-event {
+  display:flex; gap:1rem; align-items:flex-start;
+  padding:1rem; border:2px solid #ddd;
+  background:#fff; cursor:none;
+  transition:border-color .3s, box-shadow .3s, transform .2s;
+  position:relative; overflow:hidden;
+}
+.dotcom-event::before {
+  content:''; position:absolute; top:0; left:0; bottom:0; width:4px;
+  background: var(--dotcom-blue); transform:scaleY(0); transform-origin:top;
+  transition:transform .3s;
+}
+.dotcom-event:hover { border-color: var(--dotcom-blue); box-shadow:4px 4px 0 rgba(0,51,204,.3); transform:translate(-2px,-2px); }
+.dotcom-event:hover::before { transform:scaleY(1); }
+.de-year { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--dotcom-blue); min-width:60px; line-height:1; }
+.de-body {}
+.de-title { font-family:'Unbounded',sans-serif; font-size:.85rem; font-weight:700; margin-bottom:.3rem; color:#000; }
+.de-desc { font-size:.9rem; color:#555; line-height:1.6; }
+
+.stock-ticker {
+  margin-top:2rem; padding:1rem;
+  background:#000; color:#0f0;
+  font-family:'VT323',monospace; font-size:1rem;
+  border:2px solid var(--dotcom-blue); overflow:hidden;
+  display:flex; gap:2rem; white-space:nowrap;
+  animation:ticker 12s linear infinite;
+}
+@keyframes ticker { to{transform:translateX(-50%)} }
+.tick-up { color:#0f0; }
+.tick-dn { color:#f44; }
+
+/* ════════════════════════════════════════════
+   ERA 3 — SOCIAL MEDIA (2003–2012)
+   Aesthetic: Clean, card-based, familiar blues — but elevated
+════════════════════════════════════════════ */
+#social {
+  background: #0d1117;
+  color: var(--white);
+  border-top: 1px solid rgba(24,119,242,.2);
+}
+#social .era-tag { color: var(--social-blue); }
+#social .era-title { color: var(--white); }
+#social .era-years-badge { background:rgba(24,119,242,.15); color:var(--social-blue); border:1px solid rgba(24,119,242,.3); }
+#social .era-lead { color:rgba(240,237,232,.6); }
+#social .era-num { color:var(--social-blue); }
+
+.social-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start; }
+
+/* Platform cards */
+.platform-cards { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.plat-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius:12px; padding:1.5rem;
+  cursor:none; transition:transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s, border-color .3s;
+  position:relative; overflow:hidden;
+}
+.plat-card::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 0% 0%, var(--pc), transparent 60%);
+  opacity:0; transition:opacity .35s;
+}
+.plat-card:hover { transform:translateY(-8px) scale(1.02); border-color:rgba(255,255,255,.18); }
+.plat-card:hover::after { opacity:1; }
+.pc-icon { font-size:2.2rem; margin-bottom:.8rem; display:block; }
+.pc-name { font-family:'Unbounded',sans-serif; font-size:.8rem; font-weight:700; margin-bottom:.4rem; }
+.pc-year { font-family:'IBM Plex Mono',monospace; font-size:.6rem; letter-spacing:.25em; color:rgba(255,255,255,.35); margin-bottom:.7rem; }
+.pc-stat { font-size:.85rem; color:rgba(255,255,255,.55); line-height:1.6; }
+.pc-users { font-family:'Bebas Neue',sans-serif; font-size:2rem; display:block; margin-top:.5rem; color:var(--white); }
+
+/* Activity feed */
+.activity-feed {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px; overflow:hidden;
+}
+.af-header {
+  padding:1rem 1.5rem;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.65rem; letter-spacing:.35em; color:rgba(255,255,255,.4);
+}
+.af-items { padding:1rem; display:flex; flex-direction:column; gap:1px; }
+.af-item {
+  display:flex; gap:1rem; padding:.9rem;
+  border-radius:8px; cursor:none;
+  transition:background .25s;
+  align-items:flex-start;
+}
+.af-item:hover { background:rgba(255,255,255,.04); }
+.af-avi {
+  width:38px; height:38px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem; flex-shrink:0;
+}
+.af-body {}
+.af-name { font-weight:700; font-size:.85rem; margin-bottom:.15rem; }
+.af-text { font-size:.82rem; color:rgba(255,255,255,.5); line-height:1.5; }
+.af-meta { font-family:'IBM Plex Mono',monospace; font-size:.6rem; color:rgba(255,255,255,.25); margin-top:.3rem; letter-spacing:.1em; }
+.af-like { margin-left:auto; font-size:.75rem; color:rgba(255,255,255,.3); cursor:none; flex-shrink:0; transition:color .2s; }
+.af-item:hover .af-like { color:#e0245e; }
+
+/* Growth chart */
+.growth-chart-wrap {
+  margin-top:2.5rem;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px; padding:1.5rem;
+}
+.gc-title {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.6rem; letter-spacing:.35em; color:rgba(255,255,255,.4);
+  margin-bottom:1rem; text-transform:uppercase;
+}
+.gc-bars { display:flex; align-items:flex-end; gap:.5rem; height:80px; }
+.gc-bar {
+  flex:1; border-radius:2px 2px 0 0;
+  background:linear-gradient(180deg, var(--social-blue), rgba(24,119,242,.3));
+  transition:height 1.2s cubic-bezier(.34,1.2,.64,1);
+  cursor:none; position:relative;
+}
+.gc-bar::before {
+  content:attr(data-yr);
+  position:absolute; bottom:-20px; left:50%; transform:translateX(-50%);
+  font-family:'IBM Plex Mono',monospace; font-size:.55rem;
+  color:rgba(255,255,255,.3); white-space:nowrap;
+}
+.gc-bar:hover { background:linear-gradient(180deg, #4fa3f7, rgba(24,119,242,.5)); }
+
+/* ════════════════════════════════════════════
+   ERA 4 — MOBILE (2007–2019)
+   Aesthetic: Dark glassmorphism, neon cyan, depth
+════════════════════════════════════════════ */
+#mobile {
+  background: var(--mobile-bg);
+  border-top: 1px solid rgba(0,212,255,.1);
+}
+#mobile .era-tag { color: var(--mobile-cyan); }
+#mobile .era-title { color: var(--white); }
+#mobile .era-years-badge { background:rgba(0,212,255,.1); color:var(--mobile-cyan); border:1px solid rgba(0,212,255,.25); }
+#mobile .era-lead { color:rgba(240,237,232,.6); }
+#mobile .era-num { color:var(--mobile-cyan); }
+
+.mobile-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:5rem; align-items:start; }
+
+/* Phone mockup */
+.phone-wrap {
+  display:flex; justify-content:center;
+  position:relative;
+}
+.phone {
+  width:200px;
+  background: linear-gradient(145deg, #1e2030, #0d0f1a);
+  border-radius:36px;
+  border: 1.5px solid rgba(0,212,255,.2);
+  box-shadow:
+    0 0 80px rgba(0,212,255,.12),
+    0 40px 80px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.05);
+  padding:16px 10px;
+  position:relative;
+}
+.phone-notch {
+  width:70px; height:16px;
+  background:#0d0f1a; border-radius:0 0 12px 12px;
+  margin:0 auto 12px; border:1px solid rgba(255,255,255,.05);
+}
+.phone-screen {
+  background: #000;
+  border-radius:20px; overflow:hidden;
+  aspect-ratio:9/16;
+  position:relative;
+}
+.phone-app-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:6px; padding:12px 8px;
+}
+.p-app {
+  aspect-ratio:1; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; cursor:none;
+  transition:transform .2s; position:relative; overflow:hidden;
+}
+.p-app:hover { transform:scale(1.15); }
+.p-app::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+  border-radius:inherit;
+}
+.phone-status {
+  padding:4px 12px;
+  display:flex; justify-content:space-between;
+  font-family:'IBM Plex Mono',monospace; font-size:.5rem;
+  color:rgba(255,255,255,.6);
+}
+
+/* Stats list mobile */
+.mobile-stats { display:flex; flex-direction:column; gap:1.5rem; }
+.m-stat {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(0,212,255,.1);
+  border-radius:8px; padding:1.5rem;
+  display:grid; grid-template-columns:auto 1fr;
+  gap:1.5rem; align-items:center;
+  cursor:none; transition:border-color .3s, background .3s, transform .3s;
+}
+.m-stat:hover { border-color:rgba(0,212,255,.3); background:rgba(0,212,255,.04); transform:translateX(6px); }
+.m-stat-icon { font-size:2.2rem; }
+.m-stat-num {
+  font-family:'Unbounded',sans-serif;
+  font-size:1.8rem; font-weight:900;
+  background:linear-gradient(135deg, var(--mobile-cyan), #7c3aed);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.m-stat-label { font-size:.85rem; color:rgba(255,255,255,.45); margin-top:.2rem; }
+
+/* Timeline ribbon */
+.mobile-timeline {
+  margin-top:3rem; position:relative;
+  padding-left:2rem;
+}
+.mobile-timeline::before {
+  content:''; position:absolute; left:.4rem; top:0; bottom:0;
+  width:1px; background:linear-gradient(180deg, var(--mobile-cyan), transparent);
+}
+.mt-item { position:relative; padding-bottom:2rem; cursor:none; }
+.mt-item::before {
+  content:''; position:absolute; left:-1.8rem; top:.3rem;
+  width:10px; height:10px; border-radius:50%;
+  border:2px solid var(--mobile-cyan);
+  background:#0a0a1a;
+  transition:background .3s, box-shadow .3s;
+}
+.mt-item:hover::before { background:var(--mobile-cyan); box-shadow:0 0 12px var(--mobile-cyan); }
+.mt-year { font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--mobile-cyan); letter-spacing:.2em; }
+.mt-name { font-family:'Unbounded',sans-serif; font-size:.85rem; font-weight:700; margin:.2rem 0; }
+.mt-desc { font-size:.85rem; color:rgba(255,255,255,.45); line-height:1.6; }
+
+/* ════════════════════════════════════════════
+   ERA 5 — WEB3 / FUTURE (2020–)
+   Aesthetic: Deep space neon, holographic, maximalist
+════════════════════════════════════════════ */
+#web3 {
+  background: var(--web3-bg);
+  border-top: 1px solid rgba(124,58,237,.15);
+  position:relative; overflow:hidden;
+}
+.web3-mesh {
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 50% 40% at 20% 30%, rgba(124,58,237,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 80% 70%, rgba(236,72,153,.1) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 30% at 50% 80%, rgba(251,191,36,.06) 0%, transparent 50%);
+}
+.web3-grid-bg {
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(124,58,237,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,.05) 1px, transparent 1px);
+  background-size:80px 80px;
+}
+#web3 .era-inner { position:relative; z-index:2; }
+#web3 .era-tag { color: var(--web3-violet); }
+#web3 .era-title {
+  background: linear-gradient(135deg, #fff 0%, var(--web3-violet) 40%, var(--web3-pink) 70%, var(--web3-gold) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+#web3 .era-years-badge { background:rgba(124,58,237,.2); color:var(--web3-violet); border:1px solid rgba(124,58,237,.35); }
+#web3 .era-lead { color:rgba(240,237,232,.6); }
+#web3 .era-num { color:var(--web3-violet); }
+
+.web3-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start; }
+
+/* NFT/Web3 feature cards */
+.w3-features { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+.w3-card {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius:16px; padding:1.8rem;
+  cursor:none; position:relative; overflow:hidden;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1), border-color .3s, box-shadow .4s;
+}
+.w3-card::before {
+  content:''; position:absolute; inset:0;
+  background: var(--wc);
+  opacity:0; transition:opacity .35s;
+  border-radius:inherit;
+}
+.w3-card:hover { transform:translateY(-10px) rotate(.5deg); border-color:rgba(255,255,255,.2); box-shadow:0 30px 80px rgba(0,0,0,.5); }
+.w3-card:hover::before { opacity:1; }
+.w3-icon { font-size:2.5rem; margin-bottom:1rem; display:block; position:relative; z-index:1; }
+.w3-title { font-family:'Unbounded',sans-serif; font-size:.85rem; font-weight:700; margin-bottom:.6rem; position:relative; z-index:1; }
+.w3-desc { font-size:.85rem; color:rgba(255,255,255,.5); line-height:1.7; position:relative; z-index:1; }
+
+/* Blockchain visual */
+.blockchain-visual {
+  display:flex; flex-direction:column; gap:.75rem;
+}
+.block-item {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(124,58,237,.2);
+  border-radius:8px; padding:1.2rem 1.5rem;
+  display:flex; align-items:center; gap:1.5rem;
+  cursor:none; transition:border-color .3s, background .3s, transform .3s;
+  position:relative;
+}
+.block-item::after {
+  content:'↓';
+  position:absolute; bottom:-18px; left:50%; transform:translateX(-50%);
+  color:rgba(124,58,237,.4); font-size:.8rem; z-index:2;
+}
+.block-item:last-child::after { display:none; }
+.block-item:hover { border-color:rgba(124,58,237,.5); background:rgba(124,58,237,.06); transform:scale(1.02); }
+.bi-num {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.65rem; color:rgba(124,58,237,.7);
+  letter-spacing:.2em; flex-shrink:0;
+}
+.bi-hash {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.65rem; color:rgba(255,255,255,.25);
+  word-break:break-all; flex:1;
+}
+.bi-badge {
+  padding:.25rem .7rem;
+  background:rgba(124,58,237,.2);
+  border:1px solid rgba(124,58,237,.3);
+  border-radius:12px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.55rem; color:var(--web3-violet);
+  white-space:nowrap; flex-shrink:0;
+}
+
+/* ════════════════════════════════════════════
+   CONCLUSION / FUTURE SECTION
+════════════════════════════════════════════ */
+#conclusion {
+  min-height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  text-align:center; position:relative; overflow:hidden;
+  background: var(--black);
+  padding: 8rem 2rem;
+}
+.conc-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%,
+      rgba(0,255,136,.04) 0%,
+      rgba(124,58,237,.04) 40%,
+      transparent 70%);
+}
+.conc-inner { position:relative; z-index:2; max-width:900px; }
+.conc-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.65rem; letter-spacing:.5em; color:rgba(255,255,255,.3);
+  margin-bottom:2rem;
+}
+.conc-title {
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(2.5rem,8vw,6rem);
+  font-weight:400; line-height:1.05;
+  margin-bottom:2rem;
+  color:var(--white);
+}
+.conc-title em {
+  font-style:italic;
+  background: linear-gradient(135deg, var(--arpa-green), var(--mobile-cyan), var(--web3-pink));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.conc-body {
+  font-size:1.1rem; color:rgba(255,255,255,.5);
+  line-height:1.9; font-weight:300; margin-bottom:4rem;
+}
+.conc-stats {
+  display:flex; justify-content:center; gap:3rem; flex-wrap:wrap;
+  margin-bottom:4rem;
+}
+.cstat { text-align:center; }
+.cstat-num {
+  font-family:'Unbounded',sans-serif;
+  font-size:2.5rem; font-weight:900;
+  background: linear-gradient(135deg, var(--accent), var(--web3-violet));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  display:block;
+}
+.cstat-label { font-family:'IBM Plex Mono',monospace; font-size:.65rem; letter-spacing:.2em; color:rgba(255,255,255,.3); }
+
+/* Era timeline bar */
+.era-bar {
+  display:flex; margin-top:2rem; overflow:hidden; border-radius:4px;
+  height:8px; width:100%;
+}
+.eb-seg { flex:1; transition:flex .5s; cursor:none; }
+.eb-seg:hover { flex:3; }
+.eb-seg:nth-child(1){background:var(--arpa-green)}
+.eb-seg:nth-child(2){background:var(--dotcom-blue)}
+.eb-seg:nth-child(3){background:var(--social-blue)}
+.eb-seg:nth-child(4){background:var(--mobile-cyan)}
+.eb-seg:nth-child(5){background:linear-gradient(90deg,var(--web3-violet),var(--web3-pink))}
+
+/* ════════════════════════════════════════════
+   INTERACTIVE TIMELINE TICKER (between sections)
+════════════════════════════════════════════ */
+.ticker-strip {
+  background:rgba(255,255,255,.03);
+  border-top:1px solid rgba(255,255,255,.06);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  padding:.7rem 0; overflow:hidden;
+}
+.ticker-inner {
+  display:flex; gap:3rem; animation:tkr 18s linear infinite; width:max-content;
+}
+@keyframes tkr { to{transform:translateX(-50%)} }
+.tick-item {
+  display:flex; align-items:center; gap:.75rem;
+  font-family:'IBM Plex Mono',monospace; font-size:.68rem;
+  letter-spacing:.12em; color:rgba(255,255,255,.35); white-space:nowrap;
+}
+.tick-item span { color:rgba(255,255,255,.15); }
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════ */
+@media(max-width:1024px){
+  .arpa-grid,.dotcom-grid,.social-grid,.mobile-grid,.web3-grid{grid-template-columns:1fr; gap:3rem}
+  .platform-cards{grid-template-columns:1fr 1fr}
+  .w3-features{grid-template-columns:1fr 1fr}
+  nav{padding:1rem 1.5rem}
+  .nav-eras{display:none}
+  .nav-eras.open{
+    display:flex; flex-direction:column; position:fixed;
+    top:56px; left:0; right:0;
+    background:rgba(3,3,5,.98); padding:2rem;
+    border-bottom:1px solid rgba(255,255,255,.06);
+    gap:1.5rem;
+  }
+  .hbg{display:flex}
+  .era-nav{display:none}
+}
+@media(max-width:640px){
+  .platform-cards{grid-template-columns:1fr}
+  .w3-features{grid-template-columns:1fr}
+  .conc-stats{gap:1.5rem}
+  .hero-years{flex-wrap:wrap; justify-content:center}
+  .yr-sep{display:none}
+  .era-section{padding:5rem 0}
+  .era-inner{padding:0 1.5rem}
+  .dotcom-grid,.arpa-grid{grid-template-columns:1fr}
+  .blockchain-visual .block-item:nth-child(n+4){display:none}
+}
+
+/* ════════════════════════════════════════════
+   HOVER GLOW UTILITY
+════════════════════════════════════════════ */
+.glow-hover { transition:box-shadow .3s, transform .3s; }
+.glow-hover:hover { box-shadow:0 0 30px rgba(0,255,136,.2); transform:translateY(-3px); }
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-title">CONNECTING TO ARPANET...</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-sub">INITIALIZING HISTORY MODULES &nbsp;·&nbsp; 1969–2040</div>
+</div>
+
+<!-- Cursor -->
+<div id="cur"></div>
+<div id="cur-trail"></div>
+
+<!-- Scroll Progress -->
+<div id="sp"></div>
+
+<!-- Nav -->
+<nav id="nav">
+  <div class="nav-logo">NET//EVOLUTION</div>
+  <ul class="nav-eras" id="nav-eras">
+    <li><a href="#hero">Intro</a></li>
+    <li><a href="#arpanet">ARPANET</a></li>
+    <li><a href="#dotcom">Dot-com</a></li>
+    <li><a href="#social">Social</a></li>
+    <li><a href="#mobile">Mobile</a></li>
+    <li><a href="#web3">Web3</a></li>
+    <li><a href="#conclusion">Future</a></li>
+  </ul>
+  <button class="hbg" id="hbg"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- Era dot nav -->
+<div class="era-nav" id="era-nav">
+  <div class="era-nav-dot" data-t="hero"       style="background:rgba(0,255,65,.6)"   title="Intro"></div>
+  <div class="era-nav-dot" data-t="arpanet"    style=""                               title="ARPANET"></div>
+  <div class="era-nav-dot" data-t="dotcom"     style=""                               title="Dot-com"></div>
+  <div class="era-nav-dot" data-t="social"     style=""                               title="Social Media"></div>
+  <div class="era-nav-dot" data-t="mobile"     style=""                               title="Mobile"></div>
+  <div class="era-nav-dot" data-t="web3"       style=""                               title="Web3"></div>
+  <div class="era-nav-dot" data-t="conclusion" style=""                               title="Future"></div>
+</div>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="hero" style="position:relative;overflow:hidden;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7rem 2rem 5rem">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-grid-fade"></div>
+
+  <!-- Floating particles -->
+  <div class="particle" style="width:4px;height:4px;background:#00ff41;left:15%;top:25%;--dur:7s;--dy:-30px;--a:.6"></div>
+  <div class="particle" style="width:3px;height:3px;background:#1877f2;left:80%;top:40%;--dur:9s;--dy:-20px;--a:.5"></div>
+  <div class="particle" style="width:5px;height:5px;background:#7c3aed;left:60%;top:20%;--dur:11s;--dy:-40px;--a:.4"></div>
+  <div class="particle" style="width:3px;height:3px;background:#ec4899;left:35%;top:70%;--dur:8s;--dy:-25px;--a:.5"></div>
+  <div class="particle" style="width:4px;height:4px;background:#00d4ff;left:90%;top:65%;--dur:10s;--dy:-35px;--a:.4"></div>
+  <div class="particle" style="width:6px;height:6px;background:#ffcc00;left:5%;top:60%;--dur:13s;--dy:-20px;--a:.3"></div>
+
+  <div style="position:relative;z-index:3;">
+    <div class="hero-eyebrow rv" style="transition-delay:.1s">The Complete Story of the World Wide Web</div>
+    <h1 class="hero-title rv" style="transition-delay:.2s">
+      <span class="t1">Evolution of</span>
+      <span class="t2">The Internet</span>
+    </h1>
+    <p class="hero-sub rv" style="transition-delay:.3s">
+      From a cold-war military network to a decentralized digital civilization — 
+      60 years of radical transformation that rewired humanity itself.
+    </p>
+    <nav class="hero-years rv" style="transition-delay:.4s">
+      <a class="yr" href="#arpanet">1960s</a><div class="yr-sep"></div>
+      <a class="yr" href="#dotcom">1990s</a><div class="yr-sep"></div>
+      <a class="yr" href="#social">2000s</a><div class="yr-sep"></div>
+      <a class="yr" href="#mobile">2010s</a><div class="yr-sep"></div>
+      <a class="yr" href="#web3">2020s+</a>
+    </nav>
+  </div>
+
+  <div style="position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:3;text-align:center;">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.45em;color:rgba(255,255,255,.3);margin-bottom:.5rem">SCROLL TO BEGIN</div>
+    <div style="width:1px;height:50px;background:linear-gradient(180deg,rgba(0,255,136,.5),transparent);margin:0 auto;animation:pulse-line 2s ease-in-out infinite"></div>
+  </div>
+</section>
+
+<style>@keyframes pulse-line{0%,100%{opacity:.4;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.1)}}</style>
+
+<!-- Ticker Strip -->
+<div class="ticker-strip">
+  <div class="ticker-inner" id="ticker-inner"></div>
+</div>
+
+<!-- ══════════════ ERA 1: ARPANET ══════════════ -->
+<section id="arpanet" class="era-section era-arpanet">
+  <div class="arpa-scanlines"></div>
+  <div class="arpa-glow-bg"></div>
+  <div class="era-num">01</div>
+  <div class="era-inner">
+    <div class="arpa-grid">
+      <div>
+        <div class="era-tag rv">Era One</div>
+        <h2 class="era-title rv d1">ARPANET</h2>
+        <div class="era-years-badge rv d2">1969 — 1983</div>
+        <p class="era-lead rv d3">
+          On October 29, 1969, a UCLA student typed "LOGIN" to a Stanford computer 
+          40 miles away. The system crashed after two letters — "LO" — but the 
+          internet had spoken its first word. The network that would become the 
+          internet was born from a fear of nuclear war and a dream of shared knowledge.
+        </p>
+        <div class="fact-chips rv d4">
+          <span class="chip">4 Initial Nodes</span>
+          <span class="chip">TCP/IP Protocol — 1974</span>
+          <span class="chip">First Email — 1971</span>
+          <span class="chip">ARPA → DARPA — 1972</span>
+          <span class="chip">DNS Created — 1983</span>
+          <span class="chip">56kbps Backbone</span>
+        </div>
+      </div>
+      <div class="rv-r d2">
+        <div class="arpa-map">
+          <div class="arpa-map-title">ARPANET Node Map — 1972</div>
+          <svg class="arpa-svg" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- Links -->
+            <line x1="80" y1="80"  x2="200" y2="60"  class="arpa-link" stroke-width="1.5"/>
+            <line x1="80" y1="80"  x2="90"  y2="200" class="arpa-link" stroke-width="1.5"/>
+            <line x1="200" y1="60" x2="340" y2="100" class="arpa-link" stroke-width="1.5"/>
+            <line x1="200" y1="60" x2="210" y2="180" class="arpa-link" stroke-width="1.5"/>
+            <line x1="340" y1="100" x2="350" y2="230" class="arpa-link" stroke-width="1.5"/>
+            <line x1="210" y1="180" x2="90"  y2="200" class="arpa-link" stroke-width="1.5"/>
+            <line x1="210" y1="180" x2="350" y2="230" class="arpa-link" stroke-width="1.5"/>
+            <line x1="90"  y1="200" x2="140" y2="270" class="arpa-link" stroke-width="1.5"/>
+            <line x1="350" y1="230" x2="290" y2="270" class="arpa-link" stroke-width="1.5"/>
+            <!-- Nodes -->
+            <circle cx="80"  cy="80"  r="10" class="node-circle" fill="rgba(0,255,65,.15)" stroke="#00ff41" stroke-width="1.5"/>
+            <circle cx="200" cy="60"  r="10" class="node-circle" fill="rgba(0,255,65,.15)" stroke="#00ff41" stroke-width="1.5"/>
+            <circle cx="340" cy="100" r="10" class="node-circle" fill="rgba(0,255,65,.15)" stroke="#00ff41" stroke-width="1.5"/>
+            <circle cx="90"  cy="200" r="10" class="node-circle" fill="rgba(0,255,65,.15)" stroke="#00ff41" stroke-width="1.5"/>
+            <circle cx="210" cy="180" r="14" class="node-circle" fill="rgba(0,255,65,.25)" stroke="#00ff41" stroke-width="2"/>
+            <circle cx="350" cy="230" r="10" class="node-circle" fill="rgba(0,255,65,.15)" stroke="#00ff41" stroke-width="1.5"/>
+            <circle cx="140" cy="270" r="8"  class="node-circle" fill="rgba(0,255,65,.12)" stroke="#00ff41" stroke-width="1"/>
+            <circle cx="290" cy="270" r="8"  class="node-circle" fill="rgba(0,255,65,.12)" stroke="#00ff41" stroke-width="1"/>
+            <!-- Pulse dots on links -->
+            <circle r="3" fill="#00ff41" opacity=".8">
+              <animateMotion dur="4s" repeatCount="indefinite" path="M80,80 L200,60 L340,100 L210,180 L90,200 L80,80"/>
+            </circle>
+            <circle r="2" fill="#00ff41" opacity=".5">
+              <animateMotion dur="6s" repeatCount="indefinite" path="M340,100 L350,230 L210,180 L200,60 L80,80"/>
+            </circle>
+            <!-- Labels -->
+            <text x="60"  y="68"  class="node-label">UCLA</text>
+            <text x="180" y="48"  class="node-label">SRI</text>
+            <text x="340" y="90"  class="node-label">UCSB</text>
+            <text x="60"  y="215" class="node-label">MIT</text>
+            <text x="200" y="170" class="node-label" font-size="13" fill="#00ff41">ARPA</text>
+            <text x="355" y="220" class="node-label">BBN</text>
+            <text x="125" y="285" class="node-label">RAND</text>
+            <text x="278" y="285" class="node-label">UTAH</text>
+          </svg>
+        </div>
+        <div class="terminal-window" style="margin-top:1.5rem">
+          <div class="tw-bar">
+            <div class="tw-dot" style="background:#ff5f56"></div>
+            <div class="tw-dot" style="background:#ffbd2e"></div>
+            <div class="tw-dot" style="background:#27c93f"></div>
+            <span style="font-family:'VT323',monospace;color:rgba(0,255,65,.5);font-size:.9rem;margin-left:.5rem">ARPANET TERMINAL v1.0 — 1969</span>
+          </div>
+          <div class="tw-body">
+            <span class="tw-line"><span class="tw-prompt">$</span> CONNECT IMP.UCLA TO SRI</span>
+            <span class="tw-line" style="color:rgba(0,255,65,.6)">  &gt; Establishing packet route...</span>
+            <span class="tw-line"><span class="tw-prompt">$</span> SEND "LOGIN"</span>
+            <span class="tw-line" style="color:rgba(0,255,65,.6)">  &gt; Packet 001 transmitted — 56ms</span>
+            <span class="tw-line" style="color:rgba(0,255,65,.6)">  &gt; SRI received: "L"</span>
+            <span class="tw-line" style="color:rgba(0,255,65,.6)">  &gt; SRI received: "O"</span>
+            <span class="tw-line" style="color:#ff5f56">  &gt; SYSTEM CRASH — SRI node down</span>
+            <span class="tw-line" style="color:rgba(0,255,65,.45)">  — First two letters of the</span>
+            <span class="tw-line" style="color:rgba(0,255,65,.45)">    internet: "LO" (Hello, World)</span>
+            <span class="tw-line"><span class="tw-prompt">$</span> <span class="tw-cursor-blink"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-strip">
+  <div class="ticker-inner" id="t2"></div>
+</div>
+
+<!-- ══════════════ ERA 2: DOT-COM ══════════════ -->
+<section id="dotcom" class="era-section era-dotcom">
+  <div class="era-num" style="color:#000">02</div>
+  <div class="era-inner">
+    <div class="dotcom-grid">
+      <div>
+        <div class="era-tag rv" style="color:var(--dotcom-blue)">Era Two</div>
+        <h2 class="era-title rv d1">The Dot-Com<br>Explosion</h2>
+        <div class="era-years-badge rv d2">1991 — 2001</div>
+        <p class="era-lead rv d3" style="color:#333">
+          Tim Berners-Lee typed a URL no one had heard of. Then a student in Illinois 
+          built a browser. Then a garage in California changed everything. The World Wide 
+          Web wasn't just a technology — it was a gold rush, a religion, and a revolution 
+          that ended in the most spectacular financial implosion in history.
+        </p>
+
+        <div class="dotcom-events">
+          <div class="dotcom-event rv d3">
+            <div class="de-year">1991</div>
+            <div class="de-body"><div class="de-title">WWW Goes Public</div><div class="de-desc">Tim Berners-Lee opens the World Wide Web to the public. The internet gets its first clickable hyperlinks.</div></div>
+          </div>
+          <div class="dotcom-event rv d4">
+            <div class="de-year">1993</div>
+            <div class="de-body"><div class="de-title">Mosaic Browser</div><div class="de-desc">The first graphical browser lets anyone with a computer see images on the web. Internet traffic grows 341,000%.</div></div>
+          </div>
+          <div class="dotcom-event rv d4">
+            <div class="de-year">1995</div>
+            <div class="de-body"><div class="de-title">Amazon & eBay Launch</div><div class="de-desc">E-commerce is born. Two companies that will define the 21st century economy go live in the same year.</div></div>
+          </div>
+          <div class="dotcom-event rv d5">
+            <div class="de-year">1998</div>
+            <div class="de-body"><div class="de-title">Google Founded</div><div class="de-desc">Two Stanford PhDs in a garage build a search engine that changes how humanity finds information forever.</div></div>
+          </div>
+          <div class="dotcom-event rv d5">
+            <div class="de-year">2000</div>
+            <div class="de-body"><div class="de-title" style="color:#c00">The Crash</div><div class="de-desc">NASDAQ loses $5 trillion in 18 months. Pets.com, Webvan, Boo.com — gone. The real internet era begins in the ashes.</div></div>
+          </div>
+        </div>
+
+        <div class="stock-ticker rv d6">
+          <span>AMZN ▼ 2.9% <span class="tick-dn">-$0.89</span></span>
+          <span>GOOG ▲ 4.1% <span class="tick-up">+$12.34</span></span>
+          <span>EBAY ▼ 1.2% <span class="tick-dn">-$0.44</span></span>
+          <span>YHOO ▼ 88.2% <span class="tick-dn">-$43.00</span></span>
+          <span>PETS.COM ▼ 99.9% <span class="tick-dn">-DELISTED</span></span>
+          <span>MSFT ▲ 0.8% <span class="tick-up">+$0.22</span></span>
+          <span>AMZN ▼ 2.9% <span class="tick-dn">-$0.89</span></span>
+          <span>GOOG ▲ 4.1% <span class="tick-up">+$12.34</span></span>
+          <span>EBAY ▼ 1.2% <span class="tick-dn">-$0.44</span></span>
+          <span>YHOO ▼ 88.2% <span class="tick-dn">-$43.00</span></span>
+        </div>
+      </div>
+
+      <div class="rv-r d2">
+        <div class="retro-browser">
+          <div class="rb-titlebar">
+            <span>Netscape Navigator 4.0</span>
+            <div class="rb-btns">
+              <div class="rb-btn">_</div><div class="rb-btn">□</div><div class="rb-btn">×</div>
+            </div>
+          </div>
+          <div class="rb-urlbar">
+            🔒 <span>http://www.amazingwebsite.geocities.com/~coolstuff/index.html</span>
+          </div>
+          <div class="rb-content">
+            <div class="rb-h1">🌐 Welcome to the INTERNET!</div>
+            <div class="rb-marquee-wrap">
+              <span class="rb-marquee">★ YOU ARE VISITOR #1,337,420 ★ &nbsp;&nbsp; BEST VIEWED IN 800x600 ★ &nbsp;&nbsp; Click here for FREE stuff! ★ &nbsp;&nbsp; WIN A FREE iPod! ★ &nbsp;&nbsp;</span>
+            </div>
+            <span class="rb-link">📧 Click here to send an E-MAIL!</span>
+            <span class="rb-link">💾 Download our screensaver (FREE!)</span>
+            <span class="rb-link">🚀 Join our WebRing!</span>
+            <span class="rb-link">📰 News from the future: E-COMMERCE!!</span>
+            <div style="margin:.5rem 0;color:#f00;font-size:.9rem">
+              <span class="rb-blink">⚠ THIS SITE IS UNDER CONSTRUCTION ⚠</span>
+            </div>
+            <img src="data:image/gif;base64,R0lGODlhEAAQAMQAAP/////3+/Lz+PP0+O7w9ubp8Nvc5Nrc5c3P18fJ0sHDy7u9xrKzuqutsp+gppGSmYWGi3h5fnp7gG1ub2JkZVRVVkhJSkA/QAAAAAAAAAAAAAAAAAAAAAAAAAAAACH5BAAAAAAALAAAAAAQABAAAAVq4CSOZGmeaKqubOu+cCzPdG3feK7vfO//wKBwSCwaj8ikcslsOp/QqHRKrVqv2Kx2y+16v+CweEwum8/otHrNbrvf8Lh8Tq/b7/i8fs/v+/+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeSACH+AAAAAAAALAAQABAAAAABYQCAAAAAAA" alt="under construction" style="float:right;opacity:.7">
+            <div class="rb-counter">
+              Visitors: <span id="visitor-count">001,337,420</span>
+            </div>
+            <div style="margin-top:.8rem;font-size:.7rem;color:#999">
+              © 1999 CoolWebsite.com · Best viewed in IE5 · 800x600
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem;padding:1.5rem;background:#fff;border:2px solid #ccc;box-shadow:4px 4px 0 rgba(0,0,0,.15)">
+          <div style="font-family:'VT323',monospace;font-size:1.1rem;color:var(--dotcom-blue);margin-bottom:1rem">📊 NASDAQ COMPOSITE — 1995 to 2002</div>
+          <svg viewBox="0 0 400 140" width="100%" style="overflow:visible">
+            <defs>
+              <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(0,51,204,.4)"/>
+                <stop offset="100%" stop-color="rgba(0,51,204,.0)"/>
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="0" y1="120" x2="400" y2="120" stroke="#ddd" stroke-width="1"/>
+            <line x1="0" y1="80"  x2="400" y2="80"  stroke="#ddd" stroke-width=".5" stroke-dasharray="4 4"/>
+            <line x1="0" y1="40"  x2="400" y2="40"  stroke="#ddd" stroke-width=".5" stroke-dasharray="4 4"/>
+            <!-- Area fill -->
+            <path d="M0,115 L40,112 L80,108 L110,100 L130,80 L150,55 L165,25 L170,10 L180,18 L190,35 L210,70 L230,90 L260,100 L300,108 L340,112 L400,115 Z" fill="url(#chartGrad)"/>
+            <!-- Line -->
+            <polyline points="0,115 40,112 80,108 110,100 130,80 150,55 165,25 170,10 180,18 190,35 210,70 230,90 260,100 300,108 340,112 400,115" fill="none" stroke="var(--dotcom-blue)" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Peak marker -->
+            <circle cx="170" cy="10" r="4" fill="#f00"/>
+            <text x="158" y="8" font-family="VT323,monospace" font-size="9" fill="#f00">5,048 PEAK</text>
+            <!-- Crash arrow -->
+            <text x="210" y="48" font-family="VT323,monospace" font-size="9" fill="#f00">CRASH →</text>
+            <!-- Year labels -->
+            <text x="0"   y="132" font-family="VT323,monospace" font-size="9" fill="#999">1995</text>
+            <text x="80"  y="132" font-family="VT323,monospace" font-size="9" fill="#999">1997</text>
+            <text x="160" y="132" font-family="VT323,monospace" font-size="9" fill="#999">2000</text>
+            <text x="240" y="132" font-family="VT323,monospace" font-size="9" fill="#999">2001</text>
+            <text x="360" y="132" font-family="VT323,monospace" font-size="9" fill="#999">2002</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-strip">
+  <div class="ticker-inner" id="t3"></div>
+</div>
+
+<!-- ══════════════ ERA 3: SOCIAL MEDIA ══════════════ -->
+<section id="social" class="era-section era-social">
+  <div class="era-num">03</div>
+  <div class="era-inner">
+    <div class="social-grid">
+      <div>
+        <div class="era-tag rv">Era Three</div>
+        <h2 class="era-title rv d1">The Social<br>Revolution</h2>
+        <div class="era-years-badge rv d2">2003 — 2012</div>
+        <p class="era-lead rv d3">
+          The web stopped being a library and started being a town square. 
+          People didn't just consume the internet — they became it. Status updates,
+          friend requests, viral videos, hashtags. The architecture of human 
+          connection was being rebuilt in Silicon Valley server rooms.
+        </p>
+
+        <div class="platform-cards rv d4">
+          <div class="plat-card" style="--pc:rgba(29,161,242,.08)">
+            <span class="pc-icon">🐦</span>
+            <div class="pc-name">Twitter</div>
+            <div class="pc-year">FOUNDED 2006</div>
+            <div class="pc-stat">140 characters that changed political discourse forever<span class="pc-users">400M</span></div>
+          </div>
+          <div class="plat-card" style="--pc:rgba(24,119,242,.08)">
+            <span class="pc-icon">👤</span>
+            <div class="pc-name">Facebook</div>
+            <div class="pc-year">FOUNDED 2004</div>
+            <div class="pc-stat">From Harvard dorm room to global identity system<span class="pc-users">2.9B</span></div>
+          </div>
+          <div class="plat-card" style="--pc:rgba(255,0,0,.06)">
+            <span class="pc-icon">▶️</span>
+            <div class="pc-name">YouTube</div>
+            <div class="pc-year">FOUNDED 2005</div>
+            <div class="pc-stat">Broadcast yourself. TV was never the same again<span class="pc-users">2.7B</span></div>
+          </div>
+          <div class="plat-card" style="--pc:rgba(225,48,108,.08)">
+            <span class="pc-icon">📸</span>
+            <div class="pc-name">Instagram</div>
+            <div class="pc-year">FOUNDED 2010</div>
+            <div class="pc-stat">A photo filter app that became a cultural empire<span class="pc-users">2B</span></div>
+          </div>
+        </div>
+
+        <div class="growth-chart-wrap rv d5">
+          <div class="gc-title">Global Internet Users (Millions)</div>
+          <div class="gc-bars" id="gc-bars">
+            <div class="gc-bar" data-yr="2003" style="height:0" data-h="12%"></div>
+            <div class="gc-bar" data-yr="2005" style="height:0" data-h="22%"></div>
+            <div class="gc-bar" data-yr="2007" style="height:0" data-h="35%"></div>
+            <div class="gc-bar" data-yr="2008" style="height:0" data-h="48%"></div>
+            <div class="gc-bar" data-yr="2009" style="height:0" data-h="58%"></div>
+            <div class="gc-bar" data-yr="2010" style="height:0" data-h="67%"></div>
+            <div class="gc-bar" data-yr="2011" style="height:0" data-h="78%"></div>
+            <div class="gc-bar" data-yr="2012" style="height:0" data-h="90%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rv-r d2">
+        <div class="activity-feed">
+          <div class="af-header">SOCIAL FEED — CIRCA 2009</div>
+          <div class="af-items">
+            <div class="af-item">
+              <div class="af-avi" style="background:rgba(24,119,242,.2)">👦</div>
+              <div class="af-body">
+                <div class="af-name" style="color:var(--social-blue)">Mark Z.</div>
+                <div class="af-text">Just launched TheFacebook to colleges nationwide. This is going to change how people connect forever. Trust.</div>
+                <div class="af-meta">February 4, 2004 · 2.7K likes</div>
+              </div>
+              <div class="af-like">❤ 2.7K</div>
+            </div>
+            <div class="af-item">
+              <div class="af-avi" style="background:rgba(29,161,242,.2)">🐦</div>
+              <div class="af-body">
+                <div class="af-name" style="color:#1da1f2">jack</div>
+                <div class="af-text">just setting up my twttr</div>
+                <div class="af-meta">March 21, 2006 · The first tweet</div>
+              </div>
+              <div class="af-like">❤ 166K</div>
+            </div>
+            <div class="af-item">
+              <div class="af-avi" style="background:rgba(255,0,0,.15)">▶️</div>
+              <div class="af-body">
+                <div class="af-name" style="color:#ff0000">YouTube</div>
+                <div class="af-text">"Me at the zoo" — the first ever YouTube video uploaded. 18 seconds. An elephant. The beginning of everything.</div>
+                <div class="af-meta">April 23, 2005 · 280M views</div>
+              </div>
+              <div class="af-like">❤ 4.2M</div>
+            </div>
+            <div class="af-item">
+              <div class="af-avi" style="background:rgba(225,48,108,.2)">📸</div>
+              <div class="af-body">
+                <div class="af-name" style="color:#e1306c">Instagram</div>
+                <div class="af-text">First photo ever posted: a dog, a taco stand, a Valencia filter. The influencer era begins now.</div>
+                <div class="af-meta">October 6, 2010 · 1M likes</div>
+              </div>
+              <div class="af-like">❤ 1M</div>
+            </div>
+            <div class="af-item">
+              <div class="af-avi" style="background:rgba(255,200,50,.2)">🔗</div>
+              <div class="af-body">
+                <div class="af-name" style="color:#ff6314">Reddit</div>
+                <div class="af-text">The front page of the internet goes live. Finally, a place for every niche, every argument, every cat photo.</div>
+                <div class="af-meta">June 23, 2005 · 52M daily users</div>
+              </div>
+              <div class="af-like">❤ 892K</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-strip">
+  <div class="ticker-inner" id="t4"></div>
+</div>
+
+<!-- ══════════════ ERA 4: MOBILE INTERNET ══════════════ -->
+<section id="mobile" class="era-section era-mobile">
+  <div class="era-num">04</div>
+  <div class="era-inner">
+    <div class="mobile-grid">
+      <div class="rv-l d1">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-status">
+              <span>9:41 AM</span>
+              <span>📶 🔋</span>
+            </div>
+            <div class="phone-screen">
+              <div class="phone-app-grid">
+                <div class="p-app" style="background:linear-gradient(135deg,#667eea,#764ba2)">📞</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">✉️</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">🗺️</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#fa709a,#fee140)">📸</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)">🎵</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#fd7043,#ff8a65)">🛒</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#1da1f2,#0084b4)">🐦</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#e1306c,#833ab4)">📷</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#25d366,#128c7e)">💬</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#ff6b6b,#ee5a24)">🎮</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#f7971e,#ffd200)">⭐</div>
+                <div class="p-app" style="background:linear-gradient(135deg,#11998e,#38ef7d)">💰</div>
+              </div>
+              <div style="padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:rgba(0,212,255,.7);border-top:1px solid rgba(255,255,255,.05)">
+                5G · 127 apps · 47GB used
+              </div>
+            </div>
+            <div style="width:40px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:12px auto 0"></div>
+          </div>
+          <!-- Floating glow -->
+          <div style="position:absolute;inset:0;border-radius:36px;box-shadow:0 0 80px rgba(0,212,255,.15);pointer-events:none"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="era-tag rv">Era Four</div>
+        <h2 class="era-title rv d1">Mobile<br>Internet</h2>
+        <div class="era-years-badge rv d2">2007 — 2019</div>
+        <p class="era-lead rv d3">
+          On January 9, 2007, Steve Jobs held up a small glass rectangle and 
+          said "This changes everything." He was right. Within a decade, 
+          the internet wasn't something you visited from a desk. 
+          It was something that lived in your pocket, knew where you were, 
+          and never, ever turned off.
+        </p>
+
+        <div class="mobile-stats rv d4">
+          <div class="m-stat">
+            <div class="m-stat-icon">📱</div>
+            <div>
+              <div class="m-stat-num">6.8B</div>
+              <div class="m-stat-label">Smartphone users worldwide by 2023</div>
+            </div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-icon">⚡</div>
+            <div>
+              <div class="m-stat-num">60%</div>
+              <div class="m-stat-label">Of all web traffic now comes from mobile</div>
+            </div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-icon">🌐</div>
+            <div>
+              <div class="m-stat-num">5.3B</div>
+              <div class="m-stat-label">People connected to the internet</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-timeline rv d5">
+          <div class="mt-item">
+            <div class="mt-year">2007</div>
+            <div class="mt-name">iPhone Launch</div>
+            <div class="mt-desc">Apple reinvents the mobile internet. 6 million sold in year one.</div>
+          </div>
+          <div class="mt-item">
+            <div class="mt-year">2008</div>
+            <div class="mt-name">App Store Opens</div>
+            <div class="mt-desc">500 apps on day one. Today: 1.8 million. An entire economy invented.</div>
+          </div>
+          <div class="mt-item">
+            <div class="mt-year">2012</div>
+            <div class="mt-name">4G Goes Global</div>
+            <div class="mt-desc">Mobile internet fast enough for video streaming. Netflix goes mobile.</div>
+          </div>
+          <div class="mt-item">
+            <div class="mt-year">2016</div>
+            <div class="mt-name">Mobile > Desktop</div>
+            <div class="mt-desc">For the first time in history, mobile traffic surpasses desktop. The shift is complete.</div>
+          </div>
+          <div class="mt-item">
+            <div class="mt-year">2019</div>
+            <div class="mt-name">5G Era Begins</div>
+            <div class="mt-desc">Sub-millisecond latency. Always-on. The foundation for IoT and beyond.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-strip">
+  <div class="ticker-inner" id="t5"></div>
+</div>
+
+<!-- ══════════════ ERA 5: WEB3 ══════════════ -->
+<section id="web3" class="era-section era-web3">
+  <div class="web3-mesh"></div>
+  <div class="web3-grid-bg"></div>
+  <div class="era-num">05</div>
+  <div class="era-inner">
+    <div class="web3-grid">
+      <div>
+        <div class="era-tag rv">Era Five</div>
+        <h2 class="era-title rv d1">Web3 &<br>The New<br>Internet</h2>
+        <div class="era-years-badge rv d2">2020 — FUTURE</div>
+        <p class="era-lead rv d3">
+          The original internet was decentralized. Then corporations centralized it. 
+          Now, a new architecture emerges — one where ownership is provable, 
+          identity is sovereign, and no single company controls the rails. 
+          Whether revolution or hype, something fundamental is shifting.
+        </p>
+
+        <div class="w3-features rv d4">
+          <div class="w3-card" style="--wc:radial-gradient(at 0% 0%, rgba(124,58,237,.12), transparent 60%)">
+            <span class="w3-icon">⛓️</span>
+            <div class="w3-title">Blockchain</div>
+            <div class="w3-desc">Distributed ledgers that make trust programmable. No central authority needed.</div>
+          </div>
+          <div class="w3-card" style="--wc:radial-gradient(at 0% 0%, rgba(236,72,153,.1), transparent 60%)">
+            <span class="w3-icon">🎨</span>
+            <div class="w3-title">NFTs</div>
+            <div class="w3-desc">Provable digital ownership for art, music, identity, and assets.</div>
+          </div>
+          <div class="w3-card" style="--wc:radial-gradient(at 0% 0%, rgba(251,191,36,.08), transparent 60%)">
+            <span class="w3-icon">🤝</span>
+            <div class="w3-title">Smart Contracts</div>
+            <div class="w3-desc">Self-executing agreements written in code. Law without lawyers.</div>
+          </div>
+          <div class="w3-card" style="--wc:radial-gradient(at 0% 0%, rgba(0,212,255,.08), transparent 60%)">
+            <span class="w3-icon">🌐</span>
+            <div class="w3-title">Decentralized Web</div>
+            <div class="w3-desc">Content stored on IPFS, not servers. Censorship-resistant by design.</div>
+          </div>
+          <div class="w3-card" style="--wc:radial-gradient(at 0% 0%, rgba(0,255,136,.06), transparent 60%)">
+            <span class="w3-icon">🤖</span>
+            <div class="w3-title">AI + Web</div>
+            <div class="w3-desc">LLMs embedded in every interface. The web starts to think.</div>
+          </div>
+          <div class="w3-card" style="--wc:radial-gradient(at 0% 0%, rgba(124,58,237,.1), transparent 60%)">
+            <span class="w3-icon">🥽</span>
+            <div class="w3-title">Spatial Web</div>
+            <div class="w3-desc">AR/VR layers over reality. The internet becomes a place you inhabit.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rv-r d2">
+        <div style="margin-bottom:1.5rem;font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.4em;color:rgba(124,58,237,.6);text-transform:uppercase">
+          Blockchain — Verified Ledger
+        </div>
+        <div class="blockchain-visual">
+          <div class="block-item">
+            <div class="bi-num">BLOCK #0</div>
+            <div class="bi-hash">0000000000000000 · GENESIS BLOCK · Jan 3 2009</div>
+            <div class="bi-badge">✓ VERIFIED</div>
+          </div>
+          <div class="block-item">
+            <div class="bi-num">BLOCK #1</div>
+            <div class="bi-hash">4a5e1e4baab89f3a · tx:10 BTC · Satoshi</div>
+            <div class="bi-badge">✓ VERIFIED</div>
+          </div>
+          <div class="block-item">
+            <div class="bi-num">BLOCK #?</div>
+            <div class="bi-hash">f3e2c1b0a9... · Smart Contract Deploy</div>
+            <div class="bi-badge">✓ VERIFIED</div>
+          </div>
+          <div class="block-item">
+            <div class="bi-num">BLOCK #?</div>
+            <div class="bi-hash">7d8e9f0a1b2c... · NFT Mint: Digital Art #001</div>
+            <div class="bi-badge">✓ VERIFIED</div>
+          </div>
+          <div class="block-item">
+            <div class="bi-num">BLOCK #NOW</div>
+            <div class="bi-hash" id="live-hash">Computing hash...</div>
+            <div class="bi-badge" style="animation:pulse-badge 1.5s ease-in-out infinite">⏳ MINING</div>
+          </div>
+        </div>
+
+        <style>@keyframes pulse-badge{0%,100%{opacity:.5}50%{opacity:1}}</style>
+
+        <div style="margin-top:2rem;padding:1.5rem;background:rgba(255,255,255,.03);border:1px solid rgba(124,58,237,.15);border-radius:12px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.35em;color:rgba(255,255,255,.3);margin-bottom:1.2rem">WEB EVOLUTION COMPARISON</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;text-align:center">
+            <div style="padding:1rem;background:rgba(0,255,65,.05);border:1px solid rgba(0,255,65,.15);border-radius:8px">
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--arpa-green)">Web1</div>
+              <div style="font-size:.7rem;color:rgba(255,255,255,.4);margin-top:.3rem;line-height:1.5">Read only · Static · 1991–2004</div>
+            </div>
+            <div style="padding:1rem;background:rgba(24,119,242,.05);border:1px solid rgba(24,119,242,.15);border-radius:8px">
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--social-blue)">Web2</div>
+              <div style="font-size:.7rem;color:rgba(255,255,255,.4);margin-top:.3rem;line-height:1.5">Read-write · Social · 2004–2020</div>
+            </div>
+            <div style="padding:1rem;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.25);border-radius:8px">
+              <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;background:linear-gradient(135deg,var(--web3-violet),var(--web3-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Web3</div>
+              <div style="font-size:.7rem;color:rgba(255,255,255,.4);margin-top:.3rem;line-height:1.5">Own · Trustless · 2020+</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CONCLUSION ══════════════ -->
+<section id="conclusion">
+  <div class="conc-bg"></div>
+  <div class="conc-inner">
+    <div class="conc-label rv">Epilogue — The Story Continues</div>
+    <h2 class="conc-title rv d1">
+      Sixty years ago,<br>a computer said <em>"LO"</em><br>and crashed.
+    </h2>
+    <p class="conc-body rv d2">
+      Today, 5.3 billion people are online. 333 billion emails are sent daily.
+      5 billion videos watched on YouTube. 500 million tweets. 95 million photos 
+      on Instagram. Every second, the internet processes more data than all of human 
+      history combined up to 2003. And we're only getting started.
+    </p>
+    <div class="conc-stats rv d3">
+      <div class="cstat">
+        <span class="cstat-num" id="c1">0</span>
+        <span class="cstat-label">Billion Users</span>
+      </div>
+      <div class="cstat">
+        <span class="cstat-num" id="c2">0</span>
+        <span class="cstat-label">Websites Online</span>
+      </div>
+      <div class="cstat">
+        <span class="cstat-num" id="c3">0</span>
+        <span class="cstat-label">GB Data per Second</span>
+      </div>
+      <div class="cstat">
+        <span class="cstat-num" id="c4">0</span>
+        <span class="cstat-label">Years of Progress</span>
+      </div>
+    </div>
+
+    <div class="era-bar rv d4">
+      <div class="eb-seg" title="ARPANET 1969–1991"></div>
+      <div class="eb-seg" title="Dot-com 1991–2003"></div>
+      <div class="eb-seg" title="Social Media 2003–2012"></div>
+      <div class="eb-seg" title="Mobile 2007–2020"></div>
+      <div class="eb-seg" title="Web3 2020–future"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:.5rem;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:rgba(255,255,255,.2);padding:0 .1rem" class="rv d5">
+      <span>1969</span><span>1991</span><span>2004</span><span>2012</span><span>2020</span><span>→ ∞</span>
+    </div>
+
+    <div style="margin-top:4rem;font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.3em;color:rgba(255,255,255,.15)" class="rv d6">
+      THE INTERNET IS NOT A THING. IT IS A LIVING RECORD OF HUMAN CURIOSITY.
+    </div>
+  </div>
+</section>
+
+<script>
+// ─── LOADER ───
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('out'), 2800);
+});
+
+// ─── CURSOR ───
+const cur = document.getElementById('cur');
+const curT = document.getElementById('cur-trail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function raf(){
+  tx+=(mx-tx)*.14; ty+=(my-ty)*.14;
+  curT.style.left=tx+'px'; curT.style.top=ty+'px';
+  requestAnimationFrame(raf);
+})();
+
+// ─── SCROLL PROGRESS ───
+window.addEventListener('scroll',()=>{
+  const pct = scrollY/(document.body.scrollHeight-innerHeight)*100;
+  document.getElementById('sp').style.width=pct+'%';
+});
+
+// ─── NAV ───
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('sm',scrollY>50));
+document.getElementById('hbg').addEventListener('click',()=>{
+  document.getElementById('nav-eras').classList.toggle('open');
+});
+
+// ─── ERA DOT NAV ───
+const sections=['hero','arpanet','dotcom','social','mobile','web3','conclusion'];
+const dotColors=['#00ff41','#00ff41','#0033cc','#1877f2','#00d4ff','#7c3aed','#ec4899'];
+const dots=document.querySelectorAll('.era-nav-dot');
+dots.forEach((d,i)=>{
+  d.addEventListener('click',()=>document.getElementById(d.dataset.t).scrollIntoView({behavior:'smooth'}));
+});
+function updateDots(){
+  let cur=0;
+  sections.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el && scrollY>=el.offsetTop-innerHeight/2) cur=i;
+  });
+  dots.forEach((d,i)=>{
+    d.classList.toggle('on',i===cur);
+    d.style.background = i===cur ? dotColors[i] : 'rgba(255,255,255,.18)';
+    d.style.boxShadow  = i===cur ? `0 0 8px ${dotColors[i]}` : 'none';
+  });
+}
+window.addEventListener('scroll',updateDots);
+
+// ─── SCROLL REVEAL ───
+const rvEls = document.querySelectorAll('.rv,.rv-l,.rv-r');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting) e.target.classList.add('on');});
+},{threshold:0.12});
+rvEls.forEach(el=>obs.observe(el));
+
+// ─── TICKER STRIPS ───
+const ticks=[
+  ['ARPANET — 1969','First Packet Sent','4 Nodes','56kbps','Email Invented — 1971','TCP/IP — 1974','DNS — 1983'],
+  ['WWW — 1991','Mosaic Browser — 1993','Amazon — 1995','Google — 1998','NASDAQ 5048 — 2000','Dot-com Crash','eBay IPO'],
+  ['MySpace — 2003','Facebook — 2004','YouTube — 2005','Twitter — 2006','iPhone — 2007','Instagram — 2010','Snapchat — 2011'],
+  ['App Store — 2008','4G LTE — 2012','Uber — 2009','Airbnb — 2008','TikTok — 2016','5G — 2019','Mobile > Desktop — 2016'],
+  ['Bitcoin — 2009','Ethereum — 2015','NFT Boom — 2021','ChatGPT — 2022','Web3 — 2020+','Spatial Computing — 2023','AI Web — 2024'],
+];
+['ticker-inner','t2','t3','t4','t5'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(!el) return;
+  const arr=ticks[i];
+  // duplicate for seamless loop
+  const items=[...arr,...arr].map(t=>
+    `<div class="tick-item">
+       <span>${t}</span>
+       <span>·</span>
+     </div>`).join('');
+  el.innerHTML=items;
+});
+
+// ─── GROWTH CHART ANIMATION ───
+const gcBars=document.querySelectorAll('.gc-bar');
+const gcObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      gcBars.forEach((b,i)=>{
+        setTimeout(()=>{ b.style.height=b.dataset.h; },i*80);
+      });
+      gcObs.disconnect();
+    }
+  });
+},{threshold:.3});
+const gcWrap=document.getElementById('gc-bars');
+if(gcWrap) gcObs.observe(gcWrap);
+
+// ─── LIVE HASH ───
+const hashEl=document.getElementById('live-hash');
+const chars='0123456789abcdef';
+function rHash(len=20){ return Array.from({length:len},()=>chars[Math.floor(Math.random()*16)]).join(''); }
+if(hashEl) setInterval(()=>{ hashEl.textContent=rHash(32)+' · Block pending...'; },400);
+
+// ─── CONCLUSION COUNTERS ───
+function countUp(el,target,suffix,dec=0){
+  if(!el) return;
+  let v=0; const step=target/80;
+  const t=setInterval(()=>{
+    v+=step;
+    if(v>=target){ el.textContent=(dec?target.toFixed(dec):Math.floor(target))+suffix; clearInterval(t); return; }
+    el.textContent=(dec?v.toFixed(dec):Math.floor(v))+suffix;
+  },20);
+}
+const cObs=new IntersectionObserver(([e])=>{
+  if(e.isIntersecting){
+    countUp(document.getElementById('c1'),5.3,'B',1);
+    countUp(document.getElementById('c2'),1.9,'B+',1);
+    countUp(document.getElementById('c3'),127,'TB');
+    countUp(document.getElementById('c4'),60,'+');
+    cObs.disconnect();
+  }
+},{threshold:.3});
+const conc=document.getElementById('conclusion');
+if(conc) cObs.observe(conc);
+
+// ─── VISITOR COUNTER ───
+const vc=document.getElementById('visitor-count');
+if(vc){
+  let v=1337420;
+  setInterval(()=>{
+    v+=Math.floor(Math.random()*3)+1;
+    vc.textContent=String(v).padStart(9,'0').replace(/(\d{3})(\d{3})(\d{3})/,'$1,$2,$3');
+  },1800);
+}
+
+// ─── PARALLAX HERO GRID ───
+window.addEventListener('scroll',()=>{
+  const grid=document.querySelector('.hero-grid-bg');
+  if(grid) grid.style.transform=`translateY(${scrollY*.3}px)`;
+});
+</script>
+</body>
+</html>
